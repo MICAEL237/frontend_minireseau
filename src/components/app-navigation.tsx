@@ -1,107 +1,111 @@
 "use client";
 
 import {
-  Bell,
   CalendarPlus,
-  CalendarDays,
+  Home,
+  LayoutDashboard,
+  LogIn,
   MessagesSquare,
-  Search,
   Scissors,
+  UserPlus,
   UserRound,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+
 import { useUserStore } from "@/stores/user.store";
+import { getProfileMediaUrl } from "@/features/users/services/users.service";
+import { NotificationBell } from "./notification-bell";
 
 export type AppNavigationTab =
-  | "feed"
+  | "home"
+  | "publications"
   | "appointments"
-  | "booking"
-  | "styles";
+  | "styles"
+  | "admin";
 
 interface AppNavigationProps {
   activeTab?: AppNavigationTab;
+  publicPage?: boolean;
   userName?: string;
   userLabel?: string;
 }
 
-const navigationItems = [
-  {
-    id: "feed" as const,
-    label: "Espace publication",
-    shortLabel: "Publication",
-    href: "/users/dashboard",
-    icon: MessagesSquare,
-  },
-  {
-    id: "appointments" as const,
-    label: "Mes RDV",
-    shortLabel: "Mes RDV",
-    href: "/appointments",
-    icon: CalendarDays,
-  },
-  {
-    id: "booking" as const,
-    label: "Prendre RDV",
-    shortLabel: "Prendre RDV",
-    href: "/booking",
-    icon: CalendarPlus,
-  },
-  {
-    id: "styles" as const,
-    label: "Choix de coiffure",
-    shortLabel: "Coiffures",
-    href: "/styles",
-    icon: Scissors,
-  },
+interface NavItem {
+  id: AppNavigationTab | "login" | "register";
+  label: string;
+  shortLabel: string;
+  href: string;
+  icon: typeof Home;
+}
+
+const clientItems: NavItem[] = [
+  { id: "home", label: "Mon espace", shortLabel: "Accueil", href: "/users/dashboard", icon: Home },
+  { id: "publications", label: "Publications", shortLabel: "Publications", href: "/publications", icon: MessagesSquare },
+  { id: "styles", label: "Coiffures", shortLabel: "Coiffures", href: "/coiffures", icon: Scissors },
+  { id: "appointments", label: "Mes RDV", shortLabel: "Mes RDV", href: "/coiffures#mes-rendez-vous", icon: CalendarPlus },
 ];
 
+const adminItems: NavItem[] = [
+  { id: "admin", label: "Administration", shortLabel: "Admin", href: "/admin/dashboard", icon: LayoutDashboard },
+  { id: "publications", label: "Publications", shortLabel: "Publications", href: "/admin/publications", icon: MessagesSquare },
+  { id: "styles", label: "Le salon", shortLabel: "Coiffures", href: "/coiffures", icon: Scissors },
+];
+
+const publicItems: NavItem[] = [
+  { id: "home", label: "Accueil", shortLabel: "Accueil", href: "/", icon: Home },
+  { id: "publications", label: "Publications", shortLabel: "Publications", href: "/publications", icon: MessagesSquare },
+  { id: "styles", label: "Salon & coiffures", shortLabel: "Coiffures", href: "/coiffures", icon: Scissors },
+  { id: "login", label: "Connexion", shortLabel: "Connexion", href: "/auth/login", icon: LogIn },
+  { id: "register", label: "Inscription", shortLabel: "Inscription", href: "/auth/register", icon: UserPlus },
+];
+
+function resolveTab(pathname: string): AppNavigationTab {
+  if (
+    pathname.startsWith("/publications") ||
+    pathname.startsWith("/users/publications") ||
+    pathname.startsWith("/admin/publications")
+  ) {
+    return "publications";
+  }
+  if (pathname.startsWith("/admin")) return "admin";
+  if (pathname.startsWith("/coiffures")) return "styles";
+  return "home";
+}
+
 export function AppNavigation({
-  activeTab = "feed",
+  activeTab,
+  publicPage = false,
   userName,
   userLabel,
 }: AppNavigationProps) {
-  const [showPetals, setShowPetals] = useState(false);
+  const pathname = usePathname();
   const user = useUserStore((state) => state.user);
   const loadUser = useUserStore((state) => state.loadUser);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setShowPetals(true), 3500);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!user) {
+    if (!publicPage && !user) {
       void loadUser();
     }
-  }, [loadUser, user]);
+  }, [loadUser, publicPage, user]);
+
+  const isAdmin = user?.role?.toLowerCase() === "admin";
+  const items = !user ? publicItems : isAdmin ? adminItems : clientItems;
+  const currentTab = activeTab ?? resolveTab(pathname);
 
   const displayName =
     [user?.prenom, user?.nom].filter(Boolean).join(" ") ||
     userName ||
-    "Mon profil";
+    (user ? "Mon profil" : "Visiteur");
   const displayLabel =
-    user?.role === "admin"
-      ? "Administratrice"
-      : userLabel || "Cliente fidèle";
-
-  const petals = [
-    { left: "7%", delay: "0s", duration: "8.5s", size: "10px" },
-    { left: "18%", delay: "1.4s", duration: "9.5s", size: "8px" },
-    { left: "29%", delay: "3.1s", duration: "8s", size: "12px" },
-    { left: "41%", delay: "0.8s", duration: "10s", size: "9px" },
-    { left: "53%", delay: "2.4s", duration: "9s", size: "11px" },
-    { left: "64%", delay: "4.2s", duration: "8.8s", size: "8px" },
-    { left: "76%", delay: "1.9s", duration: "10.5s", size: "12px" },
-    { left: "88%", delay: "3.6s", duration: "9.2s", size: "9px" },
-  ];
+    isAdmin ? "Administrateur" : user ? userLabel || "Client" : "Accès libre";
 
   return (
-    <>
     <header className="app-navigation">
       <div className="app-navigation-inner">
-        <Link href="/users/dashboard" className="app-brand" aria-label="Accueil GigiBeauty">
+        <Link href={user ? (isAdmin ? "/admin/dashboard" : "/users/dashboard") : "/coiffures"} className="app-brand" aria-label="Accueil GigiBeauty">
           <Image
             src="/logo-gigibeauty.jpeg"
             alt=""
@@ -112,14 +116,14 @@ export function AppNavigation({
           />
           <span className="app-brand-copy">
             <strong>GigiBeauty</strong>
-            <small>Blog &amp; Forum Salon</small>
+            <small>Votre beauté, notre priorité</small>
           </span>
         </Link>
 
         <nav className="app-nav-tabs" aria-label="Navigation principale">
-          {navigationItems.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
-            const isActive = activeTab === item.id;
+            const isActive = currentTab === item.id;
 
             return (
               <Link
@@ -137,29 +141,16 @@ export function AppNavigation({
         </nav>
 
         <div className="app-navigation-actions">
-          <div className="app-search">
-            <Search size={17} aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Rechercher..."
-              aria-label="Rechercher"
-            />
-          </div>
-
-          <button
-            type="button"
-            className="app-notifications"
-            aria-label="Notifications"
+          {user && <NotificationBell />}
+          <Link
+            href={user ? (isAdmin ? "/admin/dashboard" : "/users/dashboard") : "/auth/login"}
+            className="app-user"
+            aria-label={user ? "Voir mon espace" : "Se connecter"}
           >
-            <Bell size={20} aria-hidden="true" />
-            <span className="app-notification-dot" />
-          </button>
-
-          <Link href="/users/dashboard" className="app-user" aria-label="Voir mon profil">
             {user?.profil_picture ? (
               <img
                 className="app-user-avatar app-user-avatar-image"
-                src={user.profil_picture}
+                src={getProfileMediaUrl(user.profil_picture)}
                 alt=""
               />
             ) : (
@@ -177,24 +168,5 @@ export function AppNavigation({
         </div>
       </div>
     </header>
-
-    {showPetals && (
-      <div className="app-petal-field" aria-hidden="true">
-        {petals.map((petal, index) => (
-          <span
-            key={index}
-            className="app-petal"
-            style={{
-              left: petal.left,
-              width: petal.size,
-              height: petal.size,
-              animationDelay: petal.delay,
-              animationDuration: petal.duration,
-            }}
-          />
-        ))}
-      </div>
-    )}
-    </>
   );
 }

@@ -13,9 +13,12 @@ import {
   type LoginFormValues,
 } from "../schemas/login.schema";
 import { loginUser } from "../services/login.service";
+import { getCurrentUser } from "@/features/users/services/users.service";
+import { useUserStore } from "@/stores/user.store";
 
 export function LoginForm() {
   const router = useRouter();
+  const setUser = useUserStore((state) => state.setUser);
   const [showPassword, setShowPassword] = useState(false);
   const [serverMessage, setServerMessage] = useState("");
   const [serverError, setServerError] = useState("");
@@ -41,7 +44,18 @@ export function LoginForm() {
       const response = await loginUser(values);
       setServerMessage(response.message ?? "Connexion réussie.");
       reset();
-      router.replace("/users/dashboard");
+      const profile = await getCurrentUser();
+      const user =
+        profile.user ??
+        profile.data ??
+        (profile as unknown as { role?: string; prenom?: string; nom?: string });
+      setUser(user);
+
+      const role =
+        response.role ??
+        response.user?.role ??
+        ("role" in user ? user.role : undefined);
+      router.replace(role?.toLowerCase() === "admin" ? "/admin/dashboard" : "/users/dashboard");
     } catch (error) {
       setServerError(
         error instanceof Error

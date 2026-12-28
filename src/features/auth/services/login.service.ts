@@ -7,7 +7,10 @@ export interface LoginPayload {
 
 export interface LoginResponse {
   message?: string;
-  user?: unknown;
+  user?: {
+    role?: string;
+  };
+  role?: string;
 }
 
 export function loginUser(values: LoginPayload) {

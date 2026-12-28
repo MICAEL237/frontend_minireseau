@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { AppNavigation } from "@/components/app-navigation";
 
 export default function UsersLayout({
@@ -5,7 +7,9 @@ export default function UsersLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="app-shell">
-      <AppNavigation activeTab="feed" />
+      <Suspense fallback={null}>
+        <AppNavigation />
+      </Suspense>
       {children}
     </div>
   );
