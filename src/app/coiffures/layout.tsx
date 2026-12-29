@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { AppNavigation } from "@/components/app-navigation";
 
 export default function CoiffuresLayout({
@@ -5,7 +7,9 @@ export default function CoiffuresLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="app-shell">
-      <AppNavigation publicPage />
+      <Suspense fallback={null}>
+        <AppNavigation publicPage />
+      </Suspense>
       {children}
     </div>
   );

@@ -183,7 +183,7 @@ export function BookingForm() {
             <ArrowLeft size={15} /> Retour au salon
           </Link>
           <Image
-            src="/logo-gigibeauty.jpeg"
+            src="/logo-gigibeauty-rond.png"
             alt="GigiBeauty"
             width={210}
             height={210}

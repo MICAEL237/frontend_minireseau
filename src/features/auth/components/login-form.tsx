@@ -2,8 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -80,8 +81,12 @@ export function LoginForm() {
 
       <main className="register-layout">
         <section className="register-intro">
+          <Link href="/" className="register-back-home">
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>Retour au salon & au catalogue</span>
+          </Link>
           <Image
-            src="/logo-gigibeauty.jpeg"
+            src="/logo-gigibeauty-rond.png"
             alt="GigiBeauty"
             width={210}
             height={210}
@@ -175,7 +180,7 @@ export function LoginForm() {
 
             <p className="register-login">
               Nouveau sur GigiBeauty ?{" "}
-              <a href="/auth/register">Créer un compte</a>
+              <Link href="/auth/register">Créer un compte</Link>
             </p>
           </form>
         </section>

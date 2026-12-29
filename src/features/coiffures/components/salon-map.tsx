@@ -50,7 +50,7 @@ export function SalonMap() {
         const marker = L.marker([SALON_LATITUDE, SALON_LONGITUDE], {
           title: "GigiBeauty · New Town Palace, Garoua",
           icon: L.icon({
-            iconUrl: "/logo-gigibeauty.jpeg",
+            iconUrl: "/logo-gigibeauty-rond.png",
             iconSize: [54, 54],
             iconAnchor: [27, 54],
             popupAnchor: [0, -50],

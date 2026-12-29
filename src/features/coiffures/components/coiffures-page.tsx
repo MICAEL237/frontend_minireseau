@@ -5,6 +5,7 @@ import {
   CalendarPlus,
   Check,
   ExternalLink,
+  Eye,
   MapPin,
   Scissors,
   Sparkles,
@@ -169,7 +170,7 @@ export function CoiffuresPage() {
           </div>
           <div className="coiffures-hero-emblem" aria-hidden="true">
             <Image
-              src="/logo-gigibeauty.jpeg"
+              src="/logo-gigibeauty-rond.png"
               alt=""
               width={92}
               height={92}
@@ -206,19 +207,37 @@ export function CoiffuresPage() {
           <div className="coiffures-grid" aria-label="Liste des coiffures">
             {coiffures.map((coiffure) => (
               <article className="coiffure-card" key={coiffure.id}>
-                <div className="coiffure-images">
+                <Link
+                  href={`/coiffures/${encodeURIComponent(coiffure.id)}`}
+                  className="coiffure-images"
+                  aria-label={`Voir les détails de ${coiffure.nom || "cette coiffure"}`}
+                >
                   {coiffure.images?.length ? (
-                    <img
-                      src={getCoiffureImageUrl(coiffure.images[0])}
-                      alt={coiffure.nom ?? "Coiffure"}
-                    />
+                    <>
+                      <img
+                        className="coiffure-image-backdrop"
+                        src={getCoiffureImageUrl(coiffure.images[0])}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <img
+                        className="coiffure-image-main"
+                        src={getCoiffureImageUrl(coiffure.images[0])}
+                        alt={coiffure.nom ?? "Coiffure"}
+                      />
+                    </>
                   ) : (
                     <div className="coiffure-no-image"><Scissors size={28} /></div>
                   )}
+                  <span className="coiffure-view-badge">
+                    <Eye size={13} aria-hidden="true" /> Voir les détails
+                  </span>
                   {coiffure.images?.length > 1 && (
-                    <span>+{coiffure.images.length - 1}</span>
+                    <span className="coiffure-count-badge">
+                      +{coiffure.images.length - 1}
+                    </span>
                   )}
-                </div>
+                </Link>
                 <div className="coiffure-card-content">
                   <div>
                     <h3>{coiffure.nom || "Coiffure GigiBeauty"}</h3>

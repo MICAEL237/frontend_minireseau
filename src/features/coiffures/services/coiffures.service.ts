@@ -114,6 +114,21 @@ export async function listPublicCoiffures() {
   return readJson<Coiffure[]>(response);
 }
 
+export async function getPublicCoiffure(id: string) {
+  const response = await apiFetchRaw(
+    `${API_BASE_URL}/public/coiffures/${encodeURIComponent(id)}`,
+    { credentials: "omit" },
+  );
+  const data = await readJson<
+    Coiffure | { coiffure?: Coiffure; data?: Coiffure }
+  >(response);
+
+  if (data && typeof data === "object" && !("id" in data)) {
+    return data.coiffure ?? data.data ?? (data as Coiffure);
+  }
+  return data as Coiffure;
+}
+
 export async function listCoiffures() {
   const response = await apiFetchRaw(`${API_BASE_URL}/coiffures`, {
     credentials: "include",

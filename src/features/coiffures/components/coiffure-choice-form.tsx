@@ -137,7 +137,7 @@ export function CoiffureChoiceForm() {
             <ArrowLeft size={15} /> Retour à mes rendez-vous
           </Link>
           <Image
-            src="/logo-gigibeauty.jpeg"
+            src="/logo-gigibeauty-rond.png"
             alt="GigiBeauty"
             width={210}
             height={210}

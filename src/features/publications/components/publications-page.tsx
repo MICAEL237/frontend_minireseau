@@ -81,7 +81,7 @@ export function PublicationsPage() {
 
           <div className="gigi-ambiance-emblem" aria-hidden="true">
             <Image
-              src="/logo-gigibeauty.jpeg"
+              src="/logo-gigibeauty-rond.png"
               alt=""
               width={92}
               height={92}

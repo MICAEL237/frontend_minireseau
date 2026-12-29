@@ -56,10 +56,8 @@ const adminItems: NavItem[] = [
 
 const publicItems: NavItem[] = [
   { id: "home", label: "Accueil", shortLabel: "Accueil", href: "/", icon: Home },
+  { id: "styles", label: "Catalogue", shortLabel: "Coiffures", href: "/coiffures", icon: Scissors },
   { id: "publications", label: "Publications", shortLabel: "Publications", href: "/publications", icon: MessagesSquare },
-  { id: "styles", label: "Salon & coiffures", shortLabel: "Coiffures", href: "/coiffures", icon: Scissors },
-  { id: "login", label: "Connexion", shortLabel: "Connexion", href: "/auth/login", icon: LogIn },
-  { id: "register", label: "Inscription", shortLabel: "Inscription", href: "/auth/register", icon: UserPlus },
 ];
 
 function resolveTab(pathname: string): AppNavigationTab {
@@ -105,10 +103,10 @@ export function AppNavigation({
   return (
     <header className="app-navigation">
       <div className="app-navigation-inner">
-        <Link href={user ? (isAdmin ? "/admin/dashboard" : "/users/dashboard") : "/coiffures"} className="app-brand" aria-label="Accueil GigiBeauty">
+        <Link href={user ? (isAdmin ? "/admin/dashboard" : "/users/dashboard") : "/"} className="app-brand" aria-label="Accueil GigiBeauty">
           <Image
-            src="/logo-gigibeauty.jpeg"
-            alt=""
+            src="/logo-gigibeauty-rond.png"
+            alt="GigiBeauty"
             width={74}
             height={74}
             priority
@@ -141,30 +139,45 @@ export function AppNavigation({
         </nav>
 
         <div className="app-navigation-actions">
-          {user && <NotificationBell />}
-          <Link
-            href={user ? (isAdmin ? "/admin/dashboard" : "/users/dashboard") : "/auth/login"}
-            className="app-user"
-            aria-label={user ? "Voir mon espace" : "Se connecter"}
-          >
-            {user?.profil_picture ? (
-              <img
-                className="app-user-avatar app-user-avatar-image"
-                src={getProfileMediaUrl(user.profil_picture)}
-                alt=""
-              />
-            ) : (
-              <span className="app-user-avatar" aria-hidden="true">
-                {user?.prenom?.[0]?.toUpperCase() ??
-                  user?.nom?.[0]?.toUpperCase() ??
-                  <UserRound size={18} />}
-              </span>
-            )}
-            <span className="app-user-copy">
-              <strong>{displayName}</strong>
-              <small>{displayLabel}</small>
-            </span>
-          </Link>
+          {user ? (
+            <>
+              <NotificationBell />
+              <Link
+                href={isAdmin ? "/admin/dashboard" : "/users/dashboard"}
+                className="app-user"
+                aria-label="Voir mon espace"
+              >
+                {user.profil_picture ? (
+                  <img
+                    className="app-user-avatar app-user-avatar-image"
+                    src={getProfileMediaUrl(user.profil_picture)}
+                    alt=""
+                  />
+                ) : (
+                  <span className="app-user-avatar" aria-hidden="true">
+                    {user.prenom?.[0]?.toUpperCase() ??
+                      user.nom?.[0]?.toUpperCase() ??
+                      <UserRound size={18} />}
+                  </span>
+                )}
+                <span className="app-user-copy">
+                  <strong>{displayName}</strong>
+                  <small>{displayLabel}</small>
+                </span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/auth/login" className="app-auth-link">
+                <LogIn size={16} aria-hidden="true" />
+                <span>Connexion</span>
+              </Link>
+              <Link href="/auth/register" className="app-auth-cta">
+                <UserPlus size={16} aria-hidden="true" />
+                <span>S&apos;inscrire</span>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

@@ -11,6 +11,7 @@ import {
   Sparkles,
   UsersRound,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -32,7 +33,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <main className="admin-shell">
       <aside className="admin-sidebar" aria-label="Navigation administrateur">
         <div className="admin-sidebar-brand">
-          <span>GB</span>
+          <Image
+            src="/logo-gigibeauty-rond.png"
+            alt="GigiBeauty"
+            width={46}
+            height={46}
+            priority
+          />
           <div>
             <strong>Espace gestion</strong>
             <small>GigiBeauty · Garoua</small>
