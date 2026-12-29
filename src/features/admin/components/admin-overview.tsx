@@ -31,7 +31,7 @@ import { getAdminStats, type AdminStats } from "@/features/users/services/users.
 const quickAccess = [
   { label: "Publications", description: "Créer, modifier, supprimer", href: "/admin/publications", icon: FilePenLine },
   { label: "Utilisateurs", description: "Comptes actifs & bannissement", href: "/admin/utilisateurs", icon: UsersRound },
-  { label: "Rendez-vous", description: "Toutes les réservations", href: "/admin/rendez-vous", icon: CalendarCheck },
+  { label: "Carnet de RDV", description: "Toutes les réservations", href: "/admin/rendez-vous", icon: CalendarCheck },
   { label: "Coiffures", description: "Catalogue & tarifs", href: "/admin/coiffures", icon: Scissors },
   { label: "Agenda & créneaux", description: "Dates et horaires", href: "/admin/agenda", icon: CalendarDays },
   { label: "Choix clients", description: "Coiffures sélectionnées", href: "/admin/choix", icon: Sparkles },

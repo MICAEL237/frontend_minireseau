@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../../../../services/api";
+import { API_BASE_URL, apiFetchRaw } from "../../../../services/api";
 
 export interface Coiffure {
   id: string;
@@ -34,8 +34,8 @@ export interface SalonLieuDetails {
   nom: string;
   adresse: string;
   libelleComplet: string;
-  latitude: number;
-  longitude: number;
+  latitude?: number;
+  longitude?: number;
   mapUrl: string;
 }
 
@@ -105,23 +105,24 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 export function getCoiffureImageUrl(path: string) {
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
   return `${API_BASE_URL}/${path.replace(/^\/+/, "")}`;
 }
 
 export async function listPublicCoiffures() {
-  const response = await fetch(`${API_BASE_URL}/public/coiffures`);
+  const response = await apiFetchRaw(`${API_BASE_URL}/public/coiffures`);
   return readJson<Coiffure[]>(response);
 }
 
 export async function listCoiffures() {
-  const response = await fetch(`${API_BASE_URL}/coiffures`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures`, {
     credentials: "include",
   });
   return readJson<Coiffure[]>(response);
 }
 
 export async function getCoiffure(id: string) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/${id}`, {
     credentials: "include",
   });
   return readJson<Coiffure>(response);
@@ -133,7 +134,7 @@ export async function createCoiffure(nom: string, prix: number, images: File[]) 
   formData.append("prix", String(prix));
   images.forEach((image) => formData.append("images", image));
 
-  const response = await fetch(`${API_BASE_URL}/coiffures`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures`, {
     method: "POST",
     credentials: "include",
     body: formData,
@@ -150,7 +151,7 @@ export async function updateCoiffure(
   if (values.prix !== undefined) formData.append("prix", String(values.prix));
   values.images?.forEach((image) => formData.append("images", image));
 
-  const response = await fetch(`${API_BASE_URL}/coiffures/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/${id}`, {
     method: "PATCH",
     credentials: "include",
     body: formData,
@@ -159,7 +160,7 @@ export async function updateCoiffure(
 }
 
 export async function deleteCoiffure(id: string) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/${id}`, {
     method: "DELETE",
     credentials: "include",
   });
@@ -167,14 +168,14 @@ export async function deleteCoiffure(id: string) {
 }
 
 export async function listDisponibilites() {
-  const response = await fetch(`${API_BASE_URL}/coiffures/disponibilites`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/disponibilites`, {
     credentials: "include",
   });
   return readJson<Disponibilite[]>(response);
 }
 
 export async function createDisponibilite(date: string) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/disponibilites`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/disponibilites`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -184,7 +185,7 @@ export async function createDisponibilite(date: string) {
 }
 
 export async function deleteDisponibilite(id: string) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/disponibilites/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/disponibilites/${id}`, {
     method: "DELETE",
     credentials: "include",
   });
@@ -196,7 +197,7 @@ export async function createCreneau(
   heureDebut: string,
   heureFin: string,
 ) {
-  const response = await fetch(
+  const response = await apiFetchRaw(
     `${API_BASE_URL}/coiffures/disponibilites/${dateId}/creneaux`,
     {
       method: "POST",
@@ -209,7 +210,7 @@ export async function createCreneau(
 }
 
 export async function deleteCreneau(id: string) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/creneaux/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/creneaux/${id}`, {
     method: "DELETE",
     credentials: "include",
   });
@@ -217,7 +218,7 @@ export async function deleteCreneau(id: string) {
 }
 
 export async function listCreneauxByDate(date: string) {
-  const response = await fetch(
+  const response = await apiFetchRaw(
     `${API_BASE_URL}/coiffures/creneaux/date/${encodeURIComponent(date)}`,
     { credentials: "include" },
   );
@@ -230,7 +231,7 @@ export async function createRendezVous(
   choixId?: string,
   lieu?: string,
 ) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/rendez-vous`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/rendez-vous`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -249,7 +250,7 @@ export async function attachRendezVousChoix(
   coiffureId: string,
   prixPropose: number,
 ) {
-  const response = await fetch(
+  const response = await apiFetchRaw(
     `${API_BASE_URL}/coiffures/rendez-vous/${encodeURIComponent(rendezVousId)}/choix`,
     {
       method: "PATCH",
@@ -262,7 +263,7 @@ export async function attachRendezVousChoix(
 }
 
 export async function createChoix(coiffureId: string, prixPropose: number) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/choix`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/choix`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -272,42 +273,42 @@ export async function createChoix(coiffureId: string, prixPropose: number) {
 }
 
 export async function listMesChoix() {
-  const response = await fetch(`${API_BASE_URL}/coiffures/choix/me`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/choix/me`, {
     credentials: "include",
   });
   return readJson<ChoixCoiffure[]>(response);
 }
 
 export async function getChoix(id: string) {
-  const response = await fetch(`${API_BASE_URL}/coiffures/choix/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/choix/${id}`, {
     credentials: "include",
   });
   return readJson<ChoixCoiffure>(response);
 }
 
 export async function listTousChoix() {
-  const response = await fetch(`${API_BASE_URL}/coiffures/choix`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/choix`, {
     credentials: "include",
   });
   return readJson<ChoixCoiffure[]>(response);
 }
 
 export async function listMesRendezVous() {
-  const response = await fetch(`${API_BASE_URL}/coiffures/rendez-vous/me`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/rendez-vous/me`, {
     credentials: "include",
   });
   return readJson<RendezVous[]>(response);
 }
 
 export async function listTousRendezVous() {
-  const response = await fetch(`${API_BASE_URL}/coiffures/rendez-vous`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/coiffures/rendez-vous`, {
     credentials: "include",
   });
   return readJson<RendezVous[]>(response);
 }
 
 export async function getRendezVousById(id: string) {
-  const response = await fetch(
+  const response = await apiFetchRaw(
     `${API_BASE_URL}/coiffures/rendez-vous/${encodeURIComponent(id)}`,
     { credentials: "include" },
   );
@@ -319,7 +320,7 @@ export async function updateRendezVousStatus(
   status: RendezVousStatus,
   commentaire?: string,
 ) {
-  const response = await fetch(
+  const response = await apiFetchRaw(
     `${API_BASE_URL}/coiffures/rendez-vous/${encodeURIComponent(id)}/status`,
     {
       method: "PATCH",

@@ -12,13 +12,15 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import {
   createRendezVous,
   listCreneauxByDate,
   listDisponibilites,
+  listPublicCoiffures,
+  type Coiffure,
   type Creneau,
   type Disponibilite,
 } from "../services/coiffures.service";
@@ -45,6 +47,9 @@ function isSlotUnavailable(creneau: Creneau) {
 
 export function BookingForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const preselectedCoiffureId = searchParams.get("coiffureId") ?? "";
+  const [preselectedCoiffure, setPreselectedCoiffure] = useState<Coiffure | null>(null);
   const [disponibilites, setDisponibilites] = useState<Disponibilite[]>([]);
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedCreneau, setSelectedCreneau] = useState("");
@@ -79,6 +84,22 @@ export function BookingForm() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!preselectedCoiffureId) return;
+    let active = true;
+    listPublicCoiffures()
+      .then((items) => {
+        if (!active) return;
+        setPreselectedCoiffure(
+          items.find((item) => item.id === preselectedCoiffureId) ?? null,
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [preselectedCoiffureId]);
 
   const selectedDateItem = disponibilites.find(
     (item) => item.id === selectedDate,
@@ -137,7 +158,9 @@ export function BookingForm() {
         lieu,
       );
       // Redirection directe vers le formulaire de choix avec l'id du RDV créé
-      router.replace(`/rendez-vous/choix?rdvId=${encodeURIComponent(rendezVous.id)}`);
+      const params = new URLSearchParams({ rdvId: rendezVous.id });
+      if (preselectedCoiffureId) params.set("coiffureId", preselectedCoiffureId);
+      router.replace(`/rendez-vous/choix?${params.toString()}`);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -194,6 +217,19 @@ export function BookingForm() {
             <span className="rdv-step-active">1. Rendez-vous</span>
             <span>2. Choix de coiffure</span>
           </div>
+
+          {preselectedCoiffure?.id === preselectedCoiffureId && (
+            <div className="rdv-summary">
+              <strong>
+                <Scissors size={15} />{" "}
+                {preselectedCoiffure.nom || "Coiffure GigiBeauty"}
+              </strong>
+              <span>
+                {Number(preselectedCoiffure.prix).toLocaleString("fr-FR")} FCFA (catalogue) ·
+                préselectionnée pour l&apos;étape 2
+              </span>
+            </div>
+          )}
 
           {error && (
             <div className="register-alert register-alert-error" role="alert">

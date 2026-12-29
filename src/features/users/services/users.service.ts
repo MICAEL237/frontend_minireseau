@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiFetch } from "../../../../services/api";
+import { API_BASE_URL, apiFetch, apiFetchRaw } from "../../../../services/api";
 
 export interface UserProfile {
   id?: string | number;
@@ -54,11 +54,12 @@ export interface AdminStats {
 }
 
 export function getProfileMediaUrl(profilPicture: string) {
+  if (/^(https?:|data:|blob:)/i.test(profilPicture)) return profilPicture;
   return `${API_BASE_URL}/${profilPicture.replace(/^\/+/, "")}`;
 }
 
 export async function getAdminStats() {
-  const response = await fetch(`${API_BASE_URL}/admin/stats`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/admin/stats`, {
     credentials: "include",
   });
 
@@ -70,7 +71,7 @@ export async function getAdminStats() {
 }
 
 export async function deleteUser(id: string | number) {
-  const response = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(String(id))}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/users/${encodeURIComponent(String(id))}`, {
     method: "DELETE",
     credentials: "include",
   });
@@ -99,7 +100,7 @@ export async function updateProfile(values: {
     formData.append("profil_picture", values.profil_picture);
   }
 
-  const response = await fetch(`${API_BASE_URL}/users/me/profile`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/users/me/profile`, {
     method: "PATCH",
     credentials: "include",
     body: formData,

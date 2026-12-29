@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../../../../services/api";
+import { API_BASE_URL, apiFetchRaw } from "../../../../services/api";
 
 export interface PublicationAuthor {
   id: string;
@@ -58,6 +58,7 @@ async function readResponse<T>(response: Response): Promise<T> {
 }
 
 export function getPublicationMediaUrl(image: string) {
+  if (/^(https?:|data:|blob:)/i.test(image)) return image;
   return `${API_BASE_URL}/${image.replace(/^\/+/, "")}`;
 }
 
@@ -71,14 +72,14 @@ export function getProfileInitials(name: string) {
 }
 
 export async function listPublications() {
-  const response = await fetch(`${API_BASE_URL}/publications`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications`, {
     credentials: "include",
   });
   return readResponse<Publication[]>(response);
 }
 
 export async function getPublication(id: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/${id}`, {
     credentials: "include",
   });
   return readResponse<Publication>(response);
@@ -93,7 +94,7 @@ export async function updatePublication(
   formData.append("description", description);
   if (media) formData.append("media", media);
 
-  const response = await fetch(`${API_BASE_URL}/publications/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/${id}`, {
     method: "PATCH",
     credentials: "include",
     body: formData,
@@ -106,7 +107,7 @@ export async function createPublication(description: string, media: File) {
   formData.append("description", description);
   formData.append("media", media);
 
-  const response = await fetch(`${API_BASE_URL}/publications`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications`, {
     method: "POST",
     credentials: "include",
     body: formData,
@@ -115,7 +116,7 @@ export async function createPublication(description: string, media: File) {
 }
 
 export async function deletePublication(id: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/${id}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/${id}`, {
     method: "DELETE",
     credentials: "include",
   });
@@ -123,14 +124,14 @@ export async function deletePublication(id: string) {
 }
 
 export async function getPublicationLikeStatus(id: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/${id}/like`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/${id}/like`, {
     credentials: "include",
   });
   return readResponse<LikeStatus>(response);
 }
 
 export async function togglePublicationLike(id: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/${id}/like`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/${id}/like`, {
     method: "POST",
     credentials: "include",
   });
@@ -138,14 +139,14 @@ export async function togglePublicationLike(id: string) {
 }
 
 export async function listPublicationComments(id: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/${id}/comments`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/${id}/comments`, {
     credentials: "include",
   });
   return readResponse<PublicationComment[]>(response);
 }
 
 export async function createPublicationComment(id: string, content: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/${id}/comments`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/${id}/comments`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -155,7 +156,7 @@ export async function createPublicationComment(id: string, content: string) {
 }
 
 export async function updatePublicationComment(commentId: string, content: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/comments/${commentId}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/comments/${commentId}`, {
     method: "PATCH",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -165,7 +166,7 @@ export async function updatePublicationComment(commentId: string, content: strin
 }
 
 export async function deletePublicationComment(commentId: string) {
-  const response = await fetch(`${API_BASE_URL}/publications/comments/${commentId}`, {
+  const response = await apiFetchRaw(`${API_BASE_URL}/publications/comments/${commentId}`, {
     method: "DELETE",
     credentials: "include",
   });

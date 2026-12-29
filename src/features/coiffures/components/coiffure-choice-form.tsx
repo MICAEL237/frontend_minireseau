@@ -38,6 +38,7 @@ export function CoiffureChoiceForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rdvId = searchParams.get("rdvId") ?? "";
+  const preselectedCoiffureId = searchParams.get("coiffureId") ?? "";
 
   const [rendezVous, setRendezVous] = useState<RendezVous | null>(null);
   const [coiffures, setCoiffures] = useState<Coiffure[]>([]);
@@ -63,6 +64,12 @@ export function CoiffureChoiceForm() {
         if (rdv.choix?.coiffureId) {
           setSelectedCoiffureId(rdv.choix.coiffureId);
           setPrixPropose(String(Number(rdv.choix.prixPropose)));
+        } else if (preselectedCoiffureId) {
+          const initial = items.find((item) => item.id === preselectedCoiffureId);
+          if (initial) {
+            setSelectedCoiffureId(initial.id);
+            setPrixPropose(String(Number(initial.prix)));
+          }
         }
       })
       .catch((requestError) => {
@@ -81,7 +88,7 @@ export function CoiffureChoiceForm() {
     return () => {
       active = false;
     };
-  }, [rdvId]);
+  }, [rdvId, preselectedCoiffureId]);
 
   function selectCoiffure(coiffure: Coiffure) {
     setSelectedCoiffureId(coiffure.id);
@@ -126,8 +133,8 @@ export function CoiffureChoiceForm() {
 
       <main className="register-layout">
         <section className="register-intro">
-          <Link href="/rendez-vous" className="rdv-back-link">
-            <ArrowLeft size={15} /> Modifier mon rendez-vous
+          <Link href="/coiffures#mes-rendez-vous" className="rdv-back-link">
+            <ArrowLeft size={15} /> Retour à mes rendez-vous
           </Link>
           <Image
             src="/logo-gigibeauty.jpeg"

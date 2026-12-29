@@ -54,11 +54,23 @@ export function getNotificationHref(
   notification: Pick<AppNotification, "type" | "data">,
   role?: string,
 ): string {
+  const isAdmin = role?.toLowerCase() === "admin";
+
   if (notification.type === "nouvelle_publication") {
-    return role?.toLowerCase() === "admin"
-      ? "/admin/publications"
-      : "/users/publications";
+    return isAdmin ? "/admin/publications" : "/users/publications";
   }
 
-  return notification.data?.link || "/";
+  if (
+    notification.type === "rendez_vous_cree" ||
+    notification.type === "rendez_vous_statut"
+  ) {
+    const rendezVousId = notification.data?.rendezVousId;
+    if (rendezVousId) {
+      return isAdmin
+        ? `/admin/rendez-vous/${rendezVousId}`
+        : `/users/rendez-vous/${rendezVousId}`;
+    }
+  }
+
+  return notification.data?.link || "/coiffures";
 }

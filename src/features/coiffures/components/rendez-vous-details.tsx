@@ -76,6 +76,9 @@ export function RendezVousDetails({ id, mode }: RendezVousDetailsProps) {
   const [refusalComment, setRefusalComment] = useState("");
   const [reloadToken, setReloadToken] = useState(0);
   const lastReceived = useNotificationStore((state) => state.lastReceived);
+  const lastRendezVousUpdate = useNotificationStore(
+    (state) => state.lastRendezVousUpdate,
+  );
 
   useEffect(() => {
     let active = true;
@@ -119,6 +122,21 @@ export function RendezVousDetails({ id, mode }: RendezVousDetailsProps) {
       .then((data) => setRendezVous(data))
       .catch(() => undefined);
   }, [id, lastReceived]);
+
+  // Rafraichissement temps reel (statut, choix de coiffure, lieu) via WebSocket
+  useEffect(() => {
+    if (!lastRendezVousUpdate) return;
+    if (
+      lastRendezVousUpdate.rendezVousId &&
+      lastRendezVousUpdate.rendezVousId !== id
+    ) {
+      return;
+    }
+
+    getRendezVousById(id)
+      .then((data) => setRendezVous(data))
+      .catch(() => undefined);
+  }, [id, lastRendezVousUpdate]);
 
   async function applyStatus(status: RendezVousStatus, commentaire?: string) {
     setIsUpdating(true);
@@ -336,7 +354,12 @@ export function RendezVousDetails({ id, mode }: RendezVousDetailsProps) {
               </span>
             )}
             <div>
-              <strong>{coiffure?.nom || "Coiffure choisie"}</strong>
+              <strong>
+                {coiffure?.nom ||
+                  (choix
+                    ? "Coiffure choisie"
+                    : "Choix de coiffure en attente")}
+              </strong>
               {prixCatalogue !== null && !Number.isNaN(prixCatalogue) && (
                 <span className="gb-rdv-muted">
                   Prix catalogue : {prixCatalogue.toLocaleString("fr-FR")} FCFA
@@ -378,14 +401,15 @@ export function RendezVousDetails({ id, mode }: RendezVousDetailsProps) {
               <dt>Adresse</dt>
               <dd>{adresseComplete}</dd>
             </div>
-            {rendezVous.lieuDetails && (
-              <div>
-                <dt>Coordonnées GPS</dt>
-                <dd>
-                  {rendezVous.lieuDetails.latitude}, {rendezVous.lieuDetails.longitude}
-                </dd>
-              </div>
-            )}
+            {rendezVous.lieuDetails?.latitude !== undefined &&
+              rendezVous.lieuDetails?.longitude !== undefined && (
+                <div>
+                  <dt>Coordonnées GPS</dt>
+                  <dd>
+                    {rendezVous.lieuDetails.latitude}, {rendezVous.lieuDetails.longitude}
+                  </dd>
+                </div>
+              )}
           </dl>
 
           <div className="gb-rdv-detail-actions-row">

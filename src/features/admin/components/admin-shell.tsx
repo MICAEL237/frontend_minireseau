@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   CalendarDays,
   FilePenLine,
+  Heart,
   LayoutDashboard,
   Scissors,
   ShieldCheck,
@@ -17,10 +18,11 @@ const adminLinks = [
   { label: "Vue d'ensemble", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Publications", href: "/admin/publications", icon: FilePenLine },
   { label: "Utilisateurs", href: "/admin/utilisateurs", icon: UsersRound },
-  { label: "Rendez-vous", href: "/admin/rendez-vous", icon: CalendarCheck },
+  { label: "Carnet de RDV", href: "/admin/rendez-vous", icon: CalendarCheck },
   { label: "Coiffures", href: "/admin/coiffures", icon: Scissors },
   { label: "Agenda & créneaux", href: "/admin/agenda", icon: CalendarDays },
   { label: "Choix clients", href: "/admin/choix", icon: Sparkles },
+  { label: "Pour ma reine", href: "/admin/ma-reine", icon: Heart, special: true },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -40,16 +42,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <nav className="admin-sidebar-links">
           {adminLinks.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const isSpecial = "special" in item && Boolean(item.special);
+            const linkClassName = [
+              isActive ? "admin-sidebar-link-active" : "",
+              isSpecial ? "admin-sidebar-link-special" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
 
             return (
               <Link
                 href={item.href}
                 key={item.href}
-                className={isActive ? "admin-sidebar-link-active" : ""}
+                className={linkClassName}
                 aria-current={isActive ? "page" : undefined}
               >
-                <Icon size={18} />
+                <Icon size={18} fill={isSpecial ? "currentColor" : "none"} />
                 <span>{item.label}</span>
               </Link>
             );

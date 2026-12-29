@@ -16,11 +16,19 @@ const clearAllToastTimers = () => {
   toastTimers.clear();
 };
 
+export interface RendezVousRealtimeUpdate {
+  rendezVousId: string;
+  userId?: string;
+  status?: string;
+  receivedAt: number;
+}
+
 interface NotificationStore {
   notifications: AppNotification[];
   unreadCount: number;
   toasts: AppNotification[];
   lastReceived: AppNotification | null;
+  lastRendezVousUpdate: RendezVousRealtimeUpdate | null;
   isOpen: boolean;
   isLoading: boolean;
   isConnected: boolean;
@@ -30,6 +38,7 @@ interface NotificationStore {
   setConnected: (connected: boolean) => void;
   loadNotifications: () => Promise<void>;
   receiveNotification: (notification: AppNotification) => void;
+  receiveRendezVousUpdate: (payload: Omit<RendezVousRealtimeUpdate, "receivedAt">) => void;
   dismissToast: (id: string) => void;
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
@@ -41,6 +50,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
   unreadCount: 0,
   toasts: [],
   lastReceived: null,
+  lastRendezVousUpdate: null,
   isOpen: false,
   isLoading: false,
   isConnected: false,
@@ -93,6 +103,16 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       unreadCount,
       toasts,
       lastReceived: notification,
+    });
+  },
+
+  receiveRendezVousUpdate: (payload) => {
+    if (!payload || typeof payload.rendezVousId !== "string") return;
+    set({
+      lastRendezVousUpdate: {
+        ...payload,
+        receivedAt: Date.now(),
+      },
     });
   },
 
@@ -150,6 +170,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => ({
       unreadCount: 0,
       toasts: [],
       lastReceived: null,
+      lastRendezVousUpdate: null,
       isOpen: false,
       isLoading: false,
       isConnected: false,

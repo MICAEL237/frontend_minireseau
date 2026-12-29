@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CalendarDays, Clock3, Eye, Scissors, Search } from "lucide-react";
+import { CalendarCheck, CalendarDays, Clock3, Eye, MapPin, Scissors, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -37,11 +37,15 @@ export function AdminAppointments() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | RendezVousStatus>("all");
   const [updatingId, setUpdatingId] = useState("");
   const [refusingId, setRefusingId] = useState("");
   const [refusalComment, setRefusalComment] = useState("");
   const [feedback, setFeedback] = useState("");
   const lastReceived = useNotificationStore((state) => state.lastReceived);
+  const lastRendezVousUpdate = useNotificationStore(
+    (state) => state.lastRendezVousUpdate,
+  );
   const isMountedRef = useRef(true);
 
   useEffect(() => {
@@ -71,12 +75,14 @@ export function AdminAppointments() {
     };
   }, []);
 
-  // Actualisation en direct quand un client prend un rendez-vous
+  // Actualisation en direct : nouveau rendez-vous, changement de statut ou choix de coiffure
   useEffect(() => {
+    if (!lastReceived && !lastRendezVousUpdate) return;
     if (
-      !lastReceived ||
-      (lastReceived.type !== "rendez_vous_cree" &&
-        lastReceived.type !== "rendez_vous_statut")
+      lastReceived &&
+      !lastRendezVousUpdate &&
+      lastReceived.type !== "rendez_vous_cree" &&
+      lastReceived.type !== "rendez_vous_statut"
     ) {
       return;
     }
@@ -86,7 +92,7 @@ export function AdminAppointments() {
         if (isMountedRef.current) setRendezVous(items);
       })
       .catch(() => undefined);
-  }, [lastReceived]);
+  }, [lastReceived, lastRendezVousUpdate]);
 
   async function applyStatus(
     item: RendezVous,
@@ -134,24 +140,33 @@ export function AdminAppointments() {
 
   const filtered = useMemo(() => {
     const search = query.trim().toLowerCase();
-    if (!search) return rendezVous;
     return rendezVous.filter((item) => {
+      if (statusFilter !== "all" && (item.status ?? "valide") !== statusFilter) {
+        return false;
+      }
+      if (!search) return true;
       const client = [item.user?.prenom, item.user?.nom, item.user?.email]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       const coiffure = item.choix?.coiffure?.nom?.toLowerCase() ?? "";
       const date = item.date?.date?.toLowerCase() ?? "";
-      return client.includes(search) || coiffure.includes(search) || date.includes(search);
+      const lieu = item.lieu?.toLowerCase() ?? "";
+      return (
+        client.includes(search) ||
+        coiffure.includes(search) ||
+        date.includes(search) ||
+        lieu.includes(search)
+      );
     });
-  }, [query, rendezVous]);
+  }, [query, rendezVous, statusFilter]);
 
   return (
     <>
       <AdminPageHeader
-        eyebrow="Agenda du salon"
-        title="Tous les rendez-vous"
-        description="Réservations enregistrées par les clientes de GigiBeauty."
+        eyebrow="Carnet de RDV du salon"
+        title="Carnet de rendez-vous"
+        description="Toutes les réservations des clientes GigiBeauty : cliquez sur « Détails » pour ouvrir la fiche complète."
         icon={<CalendarCheck size={26} />}
       />
 
@@ -161,21 +176,36 @@ export function AdminAppointments() {
       <section className="admin-insight-card admin-list-panel">
         <header className="admin-insight-heading">
           <div>
-            <span>Réservations</span>
+            <span>Carnet de RDV</span>
             <h2>{isLoading ? "Chargement..." : `${filtered.length} rendez-vous`}</h2>
           </div>
           <CalendarDays size={20} />
         </header>
 
-        <label className="admin-search-field">
-          <Search size={16} />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Rechercher par cliente, coiffure ou date..."
-            aria-label="Rechercher un rendez-vous"
-          />
-        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="admin-search-field flex-1 min-w-[220px]">
+            <Search size={16} />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Rechercher par cliente, coiffure, lieu ou date..."
+              aria-label="Rechercher un rendez-vous"
+            />
+          </label>
+          <select
+            className="gb-status-select"
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.target.value as "all" | RendezVousStatus)
+            }
+            aria-label="Filtrer le carnet par statut"
+          >
+            <option value="all">Tous les statuts</option>
+            <option value="valide">Validé</option>
+            <option value="confirmer">Confirmé</option>
+            <option value="refuser">Refusé</option>
+          </select>
+        </div>
 
         {isLoading ? (
           <p className="admin-insight-empty">Chargement...</p>
@@ -196,7 +226,9 @@ export function AdminAppointments() {
                 <article className="admin-record admin-rdv-record" key={item.id}>
                   <span className="admin-record-icon"><CalendarCheck size={17} /></span>
                   <div className="admin-record-body">
-                    <strong>{client}</strong>
+                    <Link href={`/admin/rendez-vous/${item.id}`}>
+                      <strong>{client}</strong>
+                    </Link>
                     <small>
                       <CalendarDays size={13} /> {formatDate(item.date?.date)}
                       {" · "}
@@ -205,10 +237,20 @@ export function AdminAppointments() {
                         ? `${item.creneau.heureDebut} - ${item.creneau.heureFin}`
                         : "Horaire non précisé"}
                     </small>
-                    {item.choix?.coiffure?.nom && (
+                    <small>
+                      <MapPin size={13} />{" "}
+                      {item.lieu || "GigiBeauty · New Town Palace, Garoua, Cameroun"}
+                    </small>
+                    {item.choix?.coiffure ? (
                       <small>
-                        <Scissors size={13} /> {item.choix.coiffure.nom} ·{" "}
-                        {Number(item.choix.prixPropose).toLocaleString("fr-FR")} FCFA
+                        <Scissors size={13} /> {item.choix.coiffure.nom || "Coiffure"} ·{" "}
+                        {Number(item.choix.prixPropose).toLocaleString("fr-FR")} FCFA proposés
+                        {item.choix.coiffure.prix !== undefined &&
+                          ` (catalogue : ${Number(item.choix.coiffure.prix).toLocaleString("fr-FR")} FCFA)`}
+                      </small>
+                    ) : (
+                      <small>
+                        <Scissors size={13} /> Choix de coiffure en attente
                       </small>
                     )}
                     {item.commentaire && !isRefusing && (

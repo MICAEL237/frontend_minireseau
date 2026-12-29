@@ -36,6 +36,9 @@ export function CoiffuresPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const lastReceived = useNotificationStore((state) => state.lastReceived);
+  const lastRendezVousUpdate = useNotificationStore(
+    (state) => state.lastRendezVousUpdate,
+  );
 
   const isAuthenticated = Boolean(user?.id);
 
@@ -63,6 +66,13 @@ export function CoiffuresPage() {
         .catch(() => undefined);
     }
   }, [isAuthenticated, lastReceived]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !lastRendezVousUpdate) return;
+    listMesRendezVous()
+      .then(setMesRendezVous)
+      .catch(() => undefined);
+  }, [isAuthenticated, lastRendezVousUpdate]);
 
   useEffect(() => {
     let active = true;
@@ -215,7 +225,10 @@ export function CoiffuresPage() {
                     <strong>{Number(coiffure.prix).toLocaleString("fr-FR")} FCFA</strong>
                   </div>
                   {isAuthenticated && (
-                    <Link href="/rendez-vous" className="coiffure-choose-link">
+                    <Link
+                      href={`/rendez-vous?coiffureId=${encodeURIComponent(coiffure.id)}`}
+                      className="coiffure-choose-link"
+                    >
                       Choisir
                     </Link>
                   )}
