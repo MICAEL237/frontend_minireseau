@@ -3,6 +3,8 @@
 import {
   CalendarCheck,
   CalendarDays,
+  ChevronDown,
+  ChevronUp,
   FilePenLine,
   Heart,
   LayoutDashboard,
@@ -14,6 +16,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 const adminLinks = [
   { label: "Vue d'ensemble", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -21,13 +24,14 @@ const adminLinks = [
   { label: "Utilisateurs", href: "/admin/utilisateurs", icon: UsersRound },
   { label: "Carnet de RDV", href: "/admin/rendez-vous", icon: CalendarCheck },
   { label: "Coiffures", href: "/admin/coiffures", icon: Scissors },
-  { label: "Agenda & créneaux", href: "/admin/agenda", icon: CalendarDays },
+  { label: "Agenda & cr?neaux", href: "/admin/agenda", icon: CalendarDays },
   { label: "Choix clients", href: "/admin/choix", icon: Sparkles },
   { label: "Pour ma reine", href: "/admin/ma-reine", icon: Heart, special: true },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
     <main className="admin-shell">
@@ -40,42 +44,58 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             height={46}
             priority
           />
-          <div>
+          <div className="admin-sidebar-brand-copy">
             <strong>Espace gestion</strong>
-            <small>GigiBeauty · Garoua</small>
+            <small>GigiBeauty ? Garoua</small>
           </div>
+          <button
+            type="button"
+            className="admin-sidebar-toggle"
+            onClick={() => setMobileNavOpen((open) => !open)}
+            aria-expanded={mobileNavOpen}
+            aria-controls="admin-sidebar-links"
+          >
+            <span>{mobileNavOpen ? "Masquer le menu" : "Afficher le menu"}</span>
+            {mobileNavOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
         </div>
 
-        <nav className="admin-sidebar-links">
-          {adminLinks.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
-            const isSpecial = "special" in item && Boolean(item.special);
-            const linkClassName = [
-              isActive ? "admin-sidebar-link-active" : "",
-              isSpecial ? "admin-sidebar-link-special" : "",
-            ]
-              .filter(Boolean)
-              .join(" ");
+        <div
+          id="admin-sidebar-links"
+          className={`admin-sidebar-collapsible ${mobileNavOpen ? "is-open" : ""}`}
+        >
+          <nav className="admin-sidebar-links">
+            {adminLinks.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const isSpecial = "special" in item && Boolean(item.special);
+              const linkClassName = [
+                isActive ? "admin-sidebar-link-active" : "",
+                isSpecial ? "admin-sidebar-link-special" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
 
-            return (
-              <Link
-                href={item.href}
-                key={item.href}
-                className={linkClassName}
-                aria-current={isActive ? "page" : undefined}
-              >
-                <Icon size={18} fill={isSpecial ? "currentColor" : "none"} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+              return (
+                <Link
+                  href={item.href}
+                  key={item.href}
+                  className={linkClassName}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <Icon size={18} fill={isSpecial ? "currentColor" : "none"} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
-        <div className="admin-sidebar-note">
-          <ShieldCheck size={15} />
-          <span>Données réelles issues des endpoints actifs</span>
+          <div className="admin-sidebar-note">
+            <ShieldCheck size={15} />
+            <span>Donn?es r?elles issues des endpoints actifs</span>
+          </div>
         </div>
       </aside>
 

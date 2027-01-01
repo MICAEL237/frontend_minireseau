@@ -63,7 +63,7 @@ export function AdminAgenda() {
       );
       setSelectedDate(added.id);
       setDate("");
-      setMessage("Date disponible ajoutée.");
+      setMessage("Date disponible ajout?e.");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Ajout impossible.");
     }
@@ -76,7 +76,7 @@ export function AdminAgenda() {
       await deleteDisponibilite(id);
       setDisponibilites((current) => current.filter((item) => item.id !== id));
       if (selectedDate === id) setSelectedDate("");
-      setMessage("Date supprimée.");
+      setMessage("Date supprim?e.");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Suppression impossible.");
     }
@@ -84,7 +84,11 @@ export function AdminAgenda() {
 
   async function addCreneau() {
     if (!selectedDate || !heureDebut || !heureFin) {
-      setError("Choisissez une date et les deux heures.");
+      setError("Choisissez une date, une heure de d?but et une heure de fin.");
+      return;
+    }
+    if (heureDebut >= heureFin) {
+      setError("L'heure de fin doit ?tre apr?s l'heure de d?but.");
       return;
     }
     setMessage("");
@@ -94,11 +98,16 @@ export function AdminAgenda() {
       setDisponibilites((current) =>
         current.map((item) =>
           item.id === selectedDate
-            ? { ...item, creneaux: [...item.creneaux, creneau] }
+            ? {
+                ...item,
+                creneaux: [...item.creneaux, creneau].sort((a, b) =>
+                  a.heureDebut.localeCompare(b.heureDebut),
+                ),
+              }
             : item,
         ),
       );
-      setMessage("Créneau ajouté.");
+      setMessage("Cr?neau ajout? avec succ?s.");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Ajout impossible.");
     }
@@ -115,18 +124,27 @@ export function AdminAgenda() {
           creneaux: item.creneaux.filter((creneau) => creneau.id !== creneauId),
         })),
       );
-      setMessage("Créneau supprimé.");
+      setMessage("Cr?neau supprim?.");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Suppression impossible.");
     }
+  }
+
+  function formatDateLabel(value: string) {
+    return new Date(`${value}T12:00:00`).toLocaleDateString("fr-FR", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
   }
 
   return (
     <>
       <AdminPageHeader
         eyebrow="Planification"
-        title="Agenda & créneaux"
-        description="Définissez les dates et horaires proposés à la réservation."
+        title="Agenda & cr?neaux"
+        description="Ajoutez d'abord une date disponible, puis cr?ez les cr?neaux horaires qui vont avec cette date."
         icon={<CalendarDays size={26} />}
       />
 
@@ -136,14 +154,14 @@ export function AdminAgenda() {
       <section className="admin-coiffure-create" id="disponibilites">
         <header>
           <div>
-            <span>Ouvrir une date</span>
-            <h2>Nouvelle disponibilité</h2>
+            <span>?tape 1</span>
+            <h2>Ouvrir une date disponible</h2>
           </div>
           <CalendarDays size={22} />
         </header>
         <div className="admin-inline-form">
           <label>
-            Date
+            Date ? ouvrir
             <input
               type="date"
               value={date}
@@ -154,13 +172,70 @@ export function AdminAgenda() {
             <Plus size={16} /> Ajouter la date
           </button>
         </div>
+        <p className="admin-form-help">
+          La date appara?t ensuite dans la liste ci-dessous pour y ajouter des cr?neaux.
+        </p>
+      </section>
+
+      <section className="admin-coiffure-create" id="ajout-creneau">
+        <header>
+          <div>
+            <span>?tape 2</span>
+            <h2>Ajouter un cr?neau horaire</h2>
+          </div>
+          <Clock3 size={22} />
+        </header>
+        <div className="admin-inline-form admin-inline-form-slots">
+          <label className="admin-slot-date-field">
+            Date concern?e
+            <select
+              value={selectedDate}
+              onChange={(event) => setSelectedDate(event.target.value)}
+              disabled={disponibilites.length === 0}
+            >
+              <option value="">
+                {disponibilites.length === 0
+                  ? "Ajoutez d'abord une date"
+                  : "Choisir une date"}
+              </option>
+              {disponibilites.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {formatDateLabel(item.date)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Heure de d?but
+            <input
+              type="time"
+              value={heureDebut}
+              onChange={(event) => setHeureDebut(event.target.value)}
+            />
+          </label>
+          <label>
+            Heure de fin
+            <input
+              type="time"
+              value={heureFin}
+              onChange={(event) => setHeureFin(event.target.value)}
+            />
+          </label>
+          <button type="button" onClick={() => void addCreneau()} disabled={!selectedDate}>
+            <Plus size={15} /> Ajouter le cr?neau
+          </button>
+        </div>
+        <p className="admin-form-help">
+          Exemple : date du 12 janvier, d?but <strong>09:00</strong>, fin <strong>10:30</strong>.
+          Le cr?neau sera propos? aux clients pour la date choisie.
+        </p>
       </section>
 
       <section className="admin-insight-card admin-list-panel" id="creneaux">
         <header className="admin-insight-heading">
           <div>
-            <span>Créneaux</span>
-            <h2>Horaires par date</h2>
+            <span>Dates ouvertes</span>
+            <h2>Dates et cr?neaux configur?s</h2>
           </div>
           <Clock3 size={20} />
         </header>
@@ -175,13 +250,7 @@ export function AdminAgenda() {
             <article className="admin-agenda-day" key={item.id}>
               <header>
                 <strong>
-                  <CalendarDays size={15} />{" "}
-                  {new Date(`${item.date}T12:00:00`).toLocaleDateString("fr-FR", {
-                    weekday: "long",
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  })}
+                  <CalendarDays size={15} /> {formatDateLabel(item.date)}
                 </strong>
                 <button
                   type="button"
@@ -196,7 +265,7 @@ export function AdminAgenda() {
 
               <div className="admin-agenda-slots">
                 {item.creneaux.length === 0 ? (
-                  <small>Aucun créneau</small>
+                  <small>Aucun cr?neau pour cette date. Utilisez le formulaire ?Ajouter un cr?neau horaire? ci-dessus.</small>
                 ) : (
                   item.creneaux.map((creneau) => (
                     <span className="admin-agenda-slot" key={creneau.id}>
@@ -204,7 +273,7 @@ export function AdminAgenda() {
                       <button
                         type="button"
                         onClick={() => void removeCreneau(creneau.id)}
-                        aria-label={`Supprimer le créneau ${creneau.heureDebut}`}
+                        aria-label={`Supprimer le cr?neau ${creneau.heureDebut} - ${creneau.heureFin}`}
                       >
                         <Trash2 size={12} />
                       </button>
@@ -213,29 +282,19 @@ export function AdminAgenda() {
                 )}
               </div>
 
-              {selectedDate === item.id && (
-                <div className="admin-inline-form admin-inline-form-compact">
-                  <label>
-                    Début
-                    <input
-                      type="time"
-                      value={heureDebut}
-                      onChange={(event) => setHeureDebut(event.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Fin
-                    <input
-                      type="time"
-                      value={heureFin}
-                      onChange={(event) => setHeureFin(event.target.value)}
-                    />
-                  </label>
-                  <button type="button" onClick={() => void addCreneau()}>
-                    <Plus size={15} /> Ajouter
-                  </button>
-                </div>
-              )}
+              <div className="admin-agenda-day-actions">
+                <button
+                  type="button"
+                  className="admin-agenda-pick-btn"
+                  onClick={() => {
+                    setSelectedDate(item.id);
+                    const target = document.getElementById("ajout-creneau");
+                    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  <Plus size={13} /> Ajouter un cr?neau pour cette date
+                </button>
+              </div>
             </article>
           ))}
         </div>

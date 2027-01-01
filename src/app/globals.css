@@ -3530,9 +3530,10 @@
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65);
 }
 
-.admin-sidebar-brand div {
+.admin-sidebar-brand-copy {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .admin-sidebar-brand strong {
@@ -3544,6 +3545,31 @@
   margin-top: 3px;
   color: rgba(255, 255, 255, 0.68);
   font-size: 0.66rem;
+}
+
+.admin-sidebar-toggle {
+  display: none;
+  margin-left: auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.admin-sidebar-collapsible {
+  display: block;
 }
 
 .admin-sidebar-links {
@@ -4457,6 +4483,22 @@
     position: static;
   }
 
+  .admin-sidebar-brand {
+    flex-wrap: wrap;
+  }
+
+  .admin-sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .admin-sidebar-collapsible {
+    display: none;
+  }
+
+  .admin-sidebar-collapsible.is-open {
+    display: block;
+  }
+
   .admin-sidebar-links {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4475,6 +4517,26 @@
   .admin-sidebar-links,
   .admin-insights {
     grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar-toggle {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .admin-inline-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-inline-form label,
+  .admin-inline-form select,
+  .admin-inline-form input,
+  .admin-inline-form button,
+  .admin-slot-date-field {
+    width: 100%;
+    min-width: 0;
   }
 
   .admin-heading {
@@ -5469,14 +5531,39 @@
   font-weight: 800;
 }
 
-.admin-inline-form input {
-  height: 38px;
+.admin-inline-form input,
+.admin-inline-form select {
+  min-height: 38px;
   padding: 0 10px;
   border: 1px solid #eee6ea;
   border-radius: 9px;
   background: #fff;
   color: var(--gb-navy);
   font-size: 0.74rem;
+}
+
+.admin-inline-form select {
+  min-width: 220px;
+}
+
+.admin-inline-form-slots {
+  align-items: flex-end;
+}
+
+.admin-slot-date-field {
+  min-width: min(100%, 320px);
+  flex: 1 1 260px;
+}
+
+.admin-form-help {
+  margin: 12px 0 0;
+  color: #7a7f93;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.admin-form-help strong {
+  color: var(--gb-navy);
 }
 
 .admin-inline-form button {
@@ -5577,6 +5664,31 @@
   background: rgba(255, 45, 117, 0.12);
   color: var(--gb-pink-dark);
   cursor: pointer;
+}
+
+.admin-agenda-day-actions {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #f2edf0;
+}
+
+.admin-agenda-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 45, 117, 0.2);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--gb-pink-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-agenda-pick-btn:hover {
+  background: #fff0f5;
 }
 
 /* Carte interactive du salon (OpenStreetMap + Leaflet) */
@@ -7180,11 +7292,10 @@
 }
 
 .queen-viewport {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  overflow-x: hidden;
-  overflow-y: auto;
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  overflow-y: visible;
   isolation: isolate;
 }
 
@@ -7346,7 +7457,7 @@
 }
 
 .queen-topbar {
-  position: fixed;
+  position: absolute;
   top: 22px;
   left: 24px;
   right: 24px;
@@ -7392,11 +7503,18 @@
 .queen-stage {
   position: relative;
   z-index: 4;
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 92px 20px 46px;
+  padding: 96px 20px 40px;
+}
+
+@supports (height: 100dvh) {
+  .queen-viewport,
+  .queen-stage {
+    min-height: 100dvh;
+  }
 }
 
 .queen-card-shell {

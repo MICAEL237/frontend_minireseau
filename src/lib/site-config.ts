@@ -12,26 +12,32 @@ export const SITE_URL = (configuredSiteUrl ?? "http://localhost:3000").replace(
 export const SITE_NAME = "GigiBeauty";
 
 export const SITE_TITLE =
-  "GigiBeauty — Salon de coiffure à Garoua | Votre beauté, notre priorité";
+  "GigiBeauty ? Salon de coiffure ? Garoua | Catalogue & r?servation en ligne";
 
 export const SITE_DESCRIPTION =
-  "GigiBeauty, salon de coiffure à New Town Palace à Garoua dirigé par Giletta. " +
-  "Découvrez le catalogue complet de coiffures, consultez les créations en détail, " +
-  "explorez les publications et réservez votre rendez-vous en ligne. " +
-  "Application web développée par Micael Lienou (lienoumicael@gmail.com).";
+  "GigiBeauty est le salon de coiffure de Giletta, situ? ? New Town Palace ? Garoua (Cameroun). " +
+  "D?couvrez le catalogue complet des coiffures GigiBeauty, consultez les cr?ations, voyez les publications du salon " +
+  "et r?servez votre rendez-vous en ligne. " +
+  "Application web d?velopp?e par Micael Lienou (lienoumicael@gmail.com).";
 
 export const SITE_KEYWORDS = [
   "GigiBeauty",
+  "Gigi Beauty",
   "salon de coiffure Garoua",
   "coiffure Garoua",
+  "coiffeuse Garoua",
+  "salon de beaut? Garoua",
   "coiffeur New Town Palace Garoua",
-  "salon de beauté Garoua",
   "catalogue coiffures Garoua",
-  "réservation coiffure en ligne Garoua",
-  "coiffure africaine",
-  "tresses et tissage Garoua",
+  "r?servation coiffure en ligne Garoua",
+  "rendez-vous coiffure Garoua",
+  "coiffure africaine Garoua",
+  "tresses Garoua",
+  "tissage Garoua",
   "Giletta coiffure",
   "Micael Lienou",
+  "lienoumicael@gmail.com",
+  "d?velopp? par Micael Lienou",
 ];
 
 export const DEVELOPER_NAME = "Micael Lienou";
